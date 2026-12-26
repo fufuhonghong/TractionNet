@@ -21,12 +21,16 @@ def plot(z, mask, measured, predicted, score, path):
     # Use the same field of view and vector scaling for measurement and prediction.
     yy, xx = np.where(mask)
     pad = 23
-    x0, y0 = max(0, xx.min()-pad), max(0, yy.min()-pad)
-    crop = np.s_[y0:yy.max()+pad+1, x0:xx.max()+pad+1]
+    side = min(max(np.ptp(xx), np.ptp(yy)) + 1 + 2*pad, *mask.shape)
+    x0 = np.clip((xx.min() + xx.max() + 1 - side)//2, 0, mask.shape[1] - side)
+    y0 = np.clip((yy.min() + yy.max() + 1 - side)//2, 0, mask.shape[0] - side)
+    crop = np.s_[y0:y0+side, x0:x0+side]
+    # Anchor the grid to the cell so expanding the crop preserves arrow positions.
+    grid_x = max(0, xx.min() - pad - x0) + 4
+    grid_y = max(0, yy.min() - pad - y0) + 4
     z, mask = z[crop], mask[crop]
     h, w = mask.shape
-    panel_width = 4.4
-    panel_height = panel_width * h / w
+    panel_width = panel_height = 4.4
     gap = .09
     width = 3*panel_width + 2*gap + .65
     height = panel_height + .62
@@ -47,7 +51,7 @@ def plot(z, mask, measured, predicted, score, path):
         mag = np.hypot(fx, fy)
         heat = ax.imshow(np.where(mask, mag, 0), cmap="inferno", vmin=0, vmax=4,
                          interpolation="bilinear")
-        y, x = np.mgrid[4:h:8, 4:w-4:8]
+        y, x = np.mgrid[grid_y:h:8, grid_x:w-4:8]
         x[1::2] += 4
         show = mask[y, x] & (mag[y, x] > .8)
         x, y = x[show], y[show]
