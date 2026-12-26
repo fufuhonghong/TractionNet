@@ -18,44 +18,51 @@ RUN = "dino-pre-transformer-T1-k0-f0-s0"
 
 
 def plot(z, mask, measured, predicted, score, path):
-    fig = plt.figure(figsize=(12, 4.47), dpi=220, facecolor="white")
-    titles = ["Zyxin fluorescence", "Measured traction", "TractionNet prediction"]
-    # Use one square crop for all three panels. Scoring uses the full frame.
+    # Use the same field of view and vector scaling for measurement and prediction.
     yy, xx = np.where(mask)
-    n = min(max(int(np.ptp(xx)), int(np.ptp(yy))) + 73, *z.shape)
-    x0 = int(np.clip((xx.min() + xx.max() - n) // 2, 0, z.shape[1] - n))
-    y0 = int(np.clip((yy.min() + yy.max() - n) // 2, 0, z.shape[0] - n))
-    crop = np.s_[y0:y0+n, x0:x0+n]
+    pad = 23
+    x0, y0 = max(0, xx.min()-pad), max(0, yy.min()-pad)
+    crop = np.s_[y0:yy.max()+pad+1, x0:xx.max()+pad+1]
     z, mask = z[crop], mask[crop]
-    measured = tuple(a[crop] for a in measured)
-    predicted = tuple(a[crop] for a in predicted)
+    h, w = mask.shape
+    panel_width = 4.4
+    panel_height = panel_width * h / w
+    gap = .09
+    width = 3*panel_width + 2*gap + .65
+    height = panel_height + .62
+    fig = plt.figure(figsize=(width, height), dpi=210, facecolor="white")
+    titles = ["Zyxin fluorescence", "Measured traction", "TractionNet prediction"]
     for i, title in enumerate(titles):
-        ax = fig.add_axes([(0.04 + i*3.77)/12, 0.14/4.47, 3.68/12, 3.68/4.47])
-        ax.set_title(title, color="#172331", fontsize=14, fontweight="bold", pad=10)
+        ax = fig.add_axes([(.02+i*(panel_width+gap))/width, .05/height,
+                           panel_width/width, panel_height/height])
+        ax.set_title(title, color="#172331", fontsize=15, fontweight="bold", pad=10)
         ax.set_axis_off()
         if i == 0:
             ax.imshow(np.sqrt(z), cmap="gray", vmin=0, vmax=np.sqrt(np.percentile(z[mask], 99.5)),
                       interpolation="bilinear")
-            ax.plot([24, 24 + 20/0.34], [n-28]*2, lw=2.7, c="white", solid_capstyle="butt")
-            ax.text(24, n-40, "20 µm", color="white", size=11)
+            ax.plot([16, 16+20/0.34], [h-18]*2, lw=2.6, c="white", solid_capstyle="butt")
+            ax.text(16, h-28, "20 µm", color="white", size=12)
             continue
-        fx, fy = measured if i == 1 else predicted
+        fx, fy = (a[crop] for a in (measured if i==1 else predicted))
         mag = np.hypot(fx, fy)
         heat = ax.imshow(np.where(mask, mag, 0), cmap="inferno", vmin=0, vmax=4,
                          interpolation="bilinear")
-        y, x = np.mgrid[4:n:9, 4:n:9]
-        show = mask[y, x] & (mag[y, x] > 0.8)
+        y, x = np.mgrid[6:h:12, 6:w-6:12]
+        x[1::2] += 6
+        show = mask[y, x] & (mag[y, x] > .8)
         x, y = x[show], y[show]
-        scale = np.minimum(8, 22/mag[y, x])
+        m = mag[y, x]
+        scale = np.minimum(18*m, 40)/m
         ax.quiver(x, y, fx[y,x]*scale, fy[y,x]*scale, color="white", angles="xy",
-                  scale_units="xy", scale=1, width=0.0023, pivot="middle",
-                  headwidth=3.5, headlength=4.4, headaxislength=3.8)
+                  scale_units="xy", scale=1, width=.004, pivot="middle",
+                  headwidth=3.7, headlength=5, headaxislength=4.3,
+                  edgecolor=(.04, .01, .09, .8), linewidth=.36)
         if i == 2:
-            ax.text(.965, .96, f"R = {score:.3f}", color="white", fontsize=12,
+            ax.text(.965, .94, f"R = {score:.3f}", color="white", fontsize=13,
                     ha="right", va="top", transform=ax.transAxes)
-    bar = fig.colorbar(heat, cax=fig.add_axes([.953, .24, .012, .49]), ticks=[0, 2, 4])
-    bar.ax.tick_params(length=2.5, labelsize=10)
-    bar.ax.set_title("|F|", fontsize=11, pad=7)
+    bar = fig.colorbar(heat, cax=fig.add_axes([(width-.49)/width, .155, .012, .56]), ticks=[0, 2, 4])
+    bar.ax.tick_params(length=2.5, labelsize=11)
+    bar.ax.set_title("|F|", fontsize=12, pad=7)
     bar.outline.set_visible(False)
     fig.savefig(path)
     plt.close(fig)
