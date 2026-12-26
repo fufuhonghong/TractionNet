@@ -47,8 +47,8 @@ def plot(z, mask, measured, predicted, score, path):
         mag = np.hypot(fx, fy)
         heat = ax.imshow(np.where(mask, mag, 0), cmap="inferno", vmin=0, vmax=4,
                          interpolation="bilinear")
-        y, x = np.mgrid[6:h:12, 6:w-6:12]
-        x[1::2] += 6
+        y, x = np.mgrid[4:h:8, 4:w-4:8]
+        x[1::2] += 4
         show = mask[y, x] & (mag[y, x] > .8)
         x, y = x[show], y[show]
         m = mag[y, x]
