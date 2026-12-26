@@ -15,6 +15,7 @@ from mp.seqdata import valid_mask
 CELL, TIME = "10_cell_3", 0
 RUN = "dino-pre-transformer-T1-k0-f0-s0"
 INPUT = Path(__file__).resolve().parents[1] / "examples" / "10_cell_3_t0000.npy"
+MASK = INPUT.with_name("10_cell_3_t0000_mask.npy")
 
 
 def plot(z, mask, measured, predicted, score, path):
@@ -64,6 +65,11 @@ def plot(z, mask, measured, predicted, score, path):
                   scale_units="xy", scale=1, width=.004, pivot="middle",
                   headwidth=3.7, headlength=5, headaxislength=4.3,
                   edgecolor=(.04, .01, .09, .8), linewidth=.36)
+        if measured is None:
+            # Hide arrow tips and interpolation beyond the cell boundary in the demo.
+            outside = np.zeros((h, w, 4), dtype=np.uint8)
+            outside[..., 3] = (~mask) * 255
+            ax.imshow(outside, interpolation="nearest", zorder=2)
         if is_prediction and score is not None:
             ax.text(.965, .94, f"R = {score:.3f}", color="white", fontsize=13,
                     ha="right", va="top", transform=ax.transAxes)
@@ -94,10 +100,13 @@ def main():
     np.save(args.out / "input.npy", z)
     np.savez_compressed(args.out / "prediction.npz", **output)
 
-    # The reference field is used only for scoring and display.
-    mask = np.ones_like(z, dtype=bool)
+    # The bundled mask is only used to display the prediction.
     field = score = None
-    if args.data is not None:
+    if args.data is None:
+        mask = np.load(MASK, allow_pickle=False)
+        if mask.shape != z.shape or mask.dtype != np.bool_ or not mask.any():
+            parser.error("Expected a nonempty boolean cell mask matching the example frame")
+    else:
         ref = load_cell(args.data, CELL, Baselines(args.data, "splits/force_baselines_fold0.csv"),
                         frames=[TIME])
         mask, field = ref["mask"][0], ref["F"][0]
