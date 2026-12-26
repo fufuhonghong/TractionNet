@@ -2,6 +2,20 @@
 
 Predict a two-dimensional cellular traction field from a fluorescence image.
 
+[Install](#1-install) · [Run inference](#4-run-inference) · [Read the output](#5-read-the-prediction)
+
+## Architecture
+
+![TractionNet architecture. Frozen DINOv2 features enter three skip connections through a shared projection, a Transformer and multiscale adapters.](docs/assets/architecture.png)
+
+## Example prediction
+
+![Zyxin fluorescence, measured traction and a TractionNet prediction for the same held-out fibroblast.](docs/assets/example.png)
+
+**MEF `10_cell_3` at 0 min** · Fold 0, seed 0. Both maps use the same normalized magnitude scale. White arrows show traction direction.
+
+To reproduce this example, complete steps 1 and 2, [prepare the MEF data](docs/DATA.md#prepare-the-mef-dataset), then run `python -m mp.example`. Open `results/example/example.png` to view the comparison.
+
 ## 1. Install
 
 Run the commands from the TractionNet directory. Use Python 3.11.
