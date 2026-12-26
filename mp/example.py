@@ -55,6 +55,11 @@ def plot(z, mask, measured, predicted, score, path):
         mag = np.hypot(fx, fy)
         heat = ax.imshow(np.where(mask, mag, 0), cmap="inferno", vmin=0, vmax=4,
                          interpolation="bilinear")
+        if measured is None:
+            # Mask the interpolated heatmap below the arrows, keeping each vector intact.
+            outside = np.zeros((h, w, 4), dtype=np.uint8)
+            outside[..., 3] = (~mask) * 255
+            ax.imshow(outside, interpolation="nearest", zorder=0.5)
         y, x = np.mgrid[grid_y:h:8, grid_x:w-4:8]
         x[1::2] += 4
         show = mask[y, x] & (mag[y, x] > .8)
@@ -65,11 +70,6 @@ def plot(z, mask, measured, predicted, score, path):
                   scale_units="xy", scale=1, width=.004, pivot="middle",
                   headwidth=3.7, headlength=5, headaxislength=4.3,
                   edgecolor=(.04, .01, .09, .8), linewidth=.36)
-        if measured is None:
-            # Hide arrow tips and interpolation beyond the cell boundary in the demo.
-            outside = np.zeros((h, w, 4), dtype=np.uint8)
-            outside[..., 3] = (~mask) * 255
-            ax.imshow(outside, interpolation="nearest", zorder=2)
         if is_prediction and score is not None:
             ax.text(.965, .94, f"R = {score:.3f}", color="white", fontsize=13,
                     ha="right", va="top", transform=ax.transAxes)

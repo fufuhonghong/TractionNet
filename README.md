@@ -20,7 +20,7 @@ The [normalized Zyxin frame](examples/10_cell_3_t0000.npy) from [Schmitt et al.]
 python -m mp.example
 ```
 
-Open `results/example/example.png` to see the fluorescence input and predicted traction side by side. The bundled [cell mask](examples/10_cell_3_t0000_mask.npy) hides traction and arrows outside the cell in the plot. The model uses only fluorescence. The full 496 × 496 predictions are saved in `results/example/prediction.npz`.
+Open `results/example/example.png` to see the fluorescence input and predicted traction side by side. The [cell mask](examples/10_cell_3_t0000_mask.npy) hides the heatmap outside the cell. Arrows are centered inside the cell and remain visible across its boundary. The model uses only fluorescence. The full 496 × 496 predictions are saved in `results/example/prediction.npz`.
 
 The three-panel comparison above also requires measured traction. To reproduce it and compute Pearson R (approximately 0.886), [prepare the MEF data](docs/DATA.md#prepare-the-mef-dataset) and run `python -m mp.example --data data/All_16kpa --out results/comparison`.
 
