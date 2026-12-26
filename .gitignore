@@ -12,6 +12,7 @@ weights/
 env/
 *.zip
 *.npy
+!/examples/10_cell_3_t0000.npy
 *.npz
 checkpoints/*/
 dinov2_repo/

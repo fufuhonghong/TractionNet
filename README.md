@@ -2,7 +2,7 @@
 
 Predict a two-dimensional cellular traction field from a fluorescence image.
 
-[Install](#1-install) · [Run inference](#4-run-inference) · [Read the output](#5-read-the-prediction)
+[Try the example](#example-prediction) · [Install](#1-install) · [Run inference](#4-run-inference) · [Read the output](#5-read-the-prediction)
 
 ## Architecture
 
@@ -14,7 +14,15 @@ Predict a two-dimensional cellular traction field from a fluorescence image.
 
 **MEF `10_cell_3` at 0 min** · Fold 0, seed 0. Both maps use the same normalized magnitude scale. White arrows show traction direction.
 
-To reproduce this example, complete steps 1 and 2, [prepare the MEF data](docs/DATA.md#prepare-the-mef-dataset), then run `python -m mp.example`. Open `results/example/example.png` to view the comparison.
+The [normalized Zyxin frame](examples/10_cell_3_t0000.npy) from [Schmitt et al.](docs/DATA.md#prepare-the-mef-dataset) is included (496 × 496, float32). After [installation](#1-install) and [weight setup](#2-set-up-the-weights), run this from the repository root. No dataset download is needed.
+
+```bash
+python -m mp.example
+```
+
+Open `results/example/example.png` to see the input and prediction side by side. This view shows the entire frame, including predictions outside the cell. The arrays are saved in `results/example/prediction.npz`.
+
+The three-panel comparison above also uses the experimental cell mask and measured traction. To reproduce it and compute Pearson R (approximately 0.886), [prepare the MEF data](docs/DATA.md#prepare-the-mef-dataset) and run `python -m mp.example --data data/All_16kpa --out results/comparison`.
 
 ## 1. Install
 
@@ -28,7 +36,7 @@ python -m pip install -r requirements.txt
 
 ## 2. Set up the weights
 
-Place `tractionnet-checkpoints-v1.0.0.zip` in this directory and extract it. Then download the [DINOv2](https://github.com/facebookresearch/dinov2) encoder.
+Download [tractionnet-checkpoints-v1.0.0.zip](https://github.com/fufuhonghong/TractionNet/releases/download/v1.0.4/tractionnet-checkpoints-v1.0.0.zip) into the repository root. Extract the checkpoints and set up the [DINOv2](https://github.com/facebookresearch/dinov2) encoder.
 
 ```bash
 unzip -n tractionnet-checkpoints-v1.0.0.zip
