@@ -15,6 +15,7 @@ env/
 !/examples/10_cell_3_t0000.npy
 !/examples/10_cell_3_t0000_mask.npy
 *.npz
+!/examples/10_cell_3_t0000_gt.npz
 checkpoints/*/
 dinov2_repo/
 *.pem

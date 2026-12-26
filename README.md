@@ -14,15 +14,15 @@ Predict a two-dimensional cellular traction field from a fluorescence image.
 
 **MEF `10_cell_3` at 0 min** · Fold 0, seed 0. Both maps use the same normalized magnitude scale. White arrows show traction direction.
 
-The [normalized Zyxin frame](examples/10_cell_3_t0000.npy) from [Schmitt et al.](docs/DATA.md#prepare-the-mef-dataset) is included (496 × 496, float32). After [installation](#1-install) and [weight setup](#2-set-up-the-weights), run this from the repository root. No dataset download is needed.
+This example includes the [Zyxin frame](examples/10_cell_3_t0000.npy), [cell mask](examples/10_cell_3_t0000_mask.npy) and [measured traction (ground truth)](examples/10_cell_3_t0000_gt.npz) from [Schmitt et al.](docs/DATA.md#prepare-the-mef-dataset). After [installation](#1-install) and [weight setup](#2-set-up-the-weights), run this from the repository root. No dataset download is needed.
 
 ```bash
 python -m mp.example
 ```
 
-Open `results/example/example.png` to see the fluorescence input and predicted traction side by side. The [cell mask](examples/10_cell_3_t0000_mask.npy) hides the heatmap outside the cell. Arrows are centered inside the cell and remain visible across its boundary. The model uses only fluorescence. The full 496 × 496 predictions are saved in `results/example/prediction.npz`.
+Open `results/example/example.png` to compare the fluorescence input, measured traction and prediction. The command prints Pearson R (about 0.886) and saves the full 496 × 496 predictions in `results/example/prediction.npz`. Both heatmaps are masked outside the cell, with complete arrows at the boundary.
 
-The three-panel comparison above also requires measured traction. To reproduce it and compute Pearson R (approximately 0.886), [prepare the MEF data](docs/DATA.md#prepare-the-mef-dataset) and run `python -m mp.example --data data/All_16kpa --out results/comparison`.
+The model uses only the normalized fluorescence frame. The script loads the mask and ground truth after inference for scoring and plotting. The bundled `Fx` and `Fy` use the fold 0 normalization, with both components set to zero where normalized magnitude is below 0.4.
 
 ## 1. Install
 
