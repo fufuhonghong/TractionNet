@@ -2,8 +2,12 @@
 
 Predict a two-dimensional cellular traction field from a fluorescence image.
 
-**Paper** · [TractionNet: Pretrained Visual Representations for Cellular Traction Force Inference](https://www.biorxiv.org/content/10.64898/2026.12.23.776589v1)<br>
-Hongfu Lou and Jie Yan · *bioRxiv* (2026) · [PDF](https://www.biorxiv.org/content/10.64898/2026.12.23.776589v1.full.pdf) · [Cite](#citation)
+**Paper**
+
+Lou, H. & Yan, J. [TractionNet: Pretrained Visual Representations for Cellular Traction Force Inference](https://www.biorxiv.org/content/10.64898/2026.12.23.776589v1). *bioRxiv* (2026).<br>
+DOI: 10.64898/2026.12.23.776589
+
+[PDF](https://www.biorxiv.org/content/10.64898/2026.12.23.776589v1.full.pdf) · [BibTeX](#citation)
 
 [Try the example](#example-prediction) · [Install](#1-install) · [Run inference](#4-run-inference) · [Read the output](#5-read-the-prediction)
 
