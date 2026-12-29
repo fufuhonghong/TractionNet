@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use TractionNet or its pretrained weights in your research, please cite the bioRxiv preprint."
+type: software
+title: TractionNet
+authors:
+  - family-names: Lou
+    given-names: Hongfu
+  - family-names: Yan
+    given-names: Jie
+repository-code: "https://github.com/fufuhonghong/TractionNet"
+preferred-citation:
+  type: article
+  title: "TractionNet: Pretrained Visual Representations for Cellular Traction Force Inference"
+  authors:
+    - family-names: Lou
+      given-names: Hongfu
+    - family-names: Yan
+      given-names: Jie
+  journal: bioRxiv
+  year: 2026
+  doi: "10.64898/2026.12.23.776589"
+  url: "https://www.biorxiv.org/content/10.64898/2026.12.23.776589v1"
